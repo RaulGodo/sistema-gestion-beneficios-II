@@ -33,7 +33,8 @@ CREATE TABLE `beneficios` (
   `descripcion` varchar(45) DEFAULT NULL,
   `fecha_inicio` date DEFAULT NULL,
   `fecha_fin` date DEFAULT NULL,
-  `estado` tinyint DEFAULT NULL
+  `estado` tinyint DEFAULT NULL,
+  `imagen` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 -- --------------------------------------------------------
@@ -101,7 +102,8 @@ CREATE TABLE `rendiciones` (
   `id_rendicion` int NOT NULL,
   `fecha_rendicion` date DEFAULT NULL,
   `monto_rendido` decimal(10,2) DEFAULT NULL,
-  `usuarios_id_usuario` int NOT NULL
+  `usuarios_id_usuario` int NOT NULL,
+  `beneficios_id_beneficio` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 -- --------------------------------------------------------
@@ -120,7 +122,8 @@ CREATE TABLE `usuarios` (
   `password` varchar(255) CHARACTER SET utf8mb3 COLLATE utf8mb3_general_ci DEFAULT NULL,
   `rol` varchar(45) DEFAULT NULL,
   `estado` varchar(45) DEFAULT NULL,
-  `fecha_alta` date DEFAULT NULL
+  `fecha_alta` date DEFAULT NULL,
+  `foto` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 
 -- --------------------------------------------------------
@@ -187,7 +190,8 @@ ALTER TABLE `productos`
 --
 ALTER TABLE `rendiciones`
   ADD PRIMARY KEY (`id_rendicion`),
-  ADD KEY `fk_rendiciones_usuarios1_idx` (`usuarios_id_usuario`);
+  ADD KEY `fk_rendiciones_usuarios1_idx` (`usuarios_id_usuario`),
+  ADD KEY `fk_rendiciones_beneficios1_idx` (`beneficios_id_beneficio`);
 
 --
 -- Indices de la tabla `usuarios`
@@ -284,6 +288,7 @@ ALTER TABLE `productos`
 -- Filtros para la tabla `rendiciones`
 --
 ALTER TABLE `rendiciones`
+  ADD CONSTRAINT `fk_rendiciones_beneficios1` FOREIGN KEY (`beneficios_id_beneficio`) REFERENCES `beneficios` (`id_beneficio`),
   ADD CONSTRAINT `fk_rendiciones_usuarios1` FOREIGN KEY (`usuarios_id_usuario`) REFERENCES `usuarios` (`id_usuario`);
 
 --

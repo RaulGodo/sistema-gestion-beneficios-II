@@ -15,11 +15,14 @@ $sql = "SELECT
             r.id_rendicion,
             r.fecha_rendicion,
             r.monto_rendido,
-            CONCAT(u.nombre,' ',u.apellido) AS vendedor
+            CONCAT(u.nombre,' ',u.apellido) AS vendedor,
+            b.nombre AS campania
         FROM rendiciones r
         INNER JOIN usuarios u
             ON r.usuarios_id_usuario = u.id_usuario
-        ORDER BY r.fecha_rendicion DESC";
+        LEFT JOIN beneficios b
+            ON b.id_beneficio = r.beneficios_id_beneficio
+        ORDER BY r.fecha_rendicion DESC, r.id_rendicion DESC";
 
 $resultado = mysqli_query($conex, $sql);
 
@@ -54,6 +57,7 @@ $totalRendido = 0;
                     <th>ID</th>
                     <th>Fecha</th>
                     <th>Vendedor</th>
+                    <th>Campaña</th>
                     <th>Monto</th>
 
                 </tr>
@@ -77,6 +81,8 @@ $totalRendido = 0;
                             <td><?= date("d/m/Y", strtotime($rendicion["fecha_rendicion"])) ?></td>
 
                             <td><?= h($rendicion["vendedor"]) ?></td>
+                            <td><?= h($rendicion["campania"] ?? "-") ?></td>
+                            <td><?= h($rendicion["campania"] ?? "-") ?></td>
 
                             <td>
 
@@ -92,7 +98,7 @@ $totalRendido = 0;
 
                     <tr>
 
-                        <td colspan="4" class="text-center">
+                        <td colspan="5" class="text-center">
 
                             No existen rendiciones registradas.
 

@@ -1,0 +1,5 @@
+# Solo se sirven imágenes; nunca se ejecuta código dentro de esta carpeta
+<FilesMatch "\.(php|phtml|phar|php[0-9])$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

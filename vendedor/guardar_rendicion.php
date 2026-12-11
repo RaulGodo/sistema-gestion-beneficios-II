@@ -28,6 +28,12 @@ if (!isset($_POST["monto"]) || !is_numeric($_POST["monto"])) {
     volver("El monto ingresado no es válido.");
 }
 
+$idCampania = (int) ($_POST["campania"] ?? 0);
+
+if ($idCampania < 1) {
+    volver("Seleccioná la campaña que querés rendir.");
+}
+
 $monto = round((float) $_POST["monto"], 2);
 
 if ($monto <= 0) {
@@ -44,39 +50,33 @@ try {
     $stmt->execute();
     $stmt->get_result();
 
-    /* Total cobrado */
+    // La campaña debe ser una en la que el vendedor tiene ventas
     $stmt = $conex->prepare(
-        "SELECT COALESCE(SUM(p.monto), 0) AS total
-         FROM pagos p
-         INNER JOIN ventas v ON p.ventas_id_venta = v.id_venta
-         WHERE v.usuarios_id_usuario = ?"
+        "SELECT 1 FROM ventas
+         WHERE usuarios_id_usuario = ? AND beneficios_id_beneficio = ? AND estado = 1
+         LIMIT 1"
     );
-    $stmt->bind_param("i", $idUsuario);
+    $stmt->bind_param("ii", $idUsuario, $idCampania);
     $stmt->execute();
-    $totalCobrado = (float) $stmt->get_result()->fetch_assoc()["total"];
 
-    /* Total rendido */
-    $stmt = $conex->prepare(
-        "SELECT COALESCE(SUM(monto_rendido), 0) AS total
-         FROM rendiciones
-         WHERE usuarios_id_usuario = ?"
-    );
-    $stmt->bind_param("i", $idUsuario);
-    $stmt->execute();
-    $totalRendido = (float) $stmt->get_result()->fetch_assoc()["total"];
+    if ($stmt->get_result()->num_rows == 0) {
+        $conex->rollback();
+        volver("La campaña seleccionada no es válida.");
+    }
 
-    $pendiente = round($totalCobrado - $totalRendido, 2);
+    // Pendiente de rendición de esa campaña (cobrado - rendido)
+    $pendiente = pendiente_rendicion($conex, $idUsuario, $idCampania);
 
     if ($monto > $pendiente) {
         $conex->rollback();
-        volver("El monto supera el dinero pendiente de rendición.");
+        volver("El monto supera el dinero pendiente de rendición de esa campaña (" . fmt_monto($pendiente) . ").");
     }
 
     $stmt = $conex->prepare(
-        "INSERT INTO rendiciones (fecha_rendicion, monto_rendido, usuarios_id_usuario)
-         VALUES (CURDATE(), ?, ?)"
+        "INSERT INTO rendiciones (fecha_rendicion, monto_rendido, usuarios_id_usuario, beneficios_id_beneficio)
+         VALUES (CURDATE(), ?, ?, ?)"
     );
-    $stmt->bind_param("di", $monto, $idUsuario);
+    $stmt->bind_param("dii", $monto, $idUsuario, $idCampania);
     $stmt->execute();
 
     $conex->commit();

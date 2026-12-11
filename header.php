@@ -2,6 +2,7 @@
 if (session_status() == PHP_SESSION_NONE) {
   session_start();
 }
+require_once __DIR__ . '/funciones.php';
 ?>
 
 <header>
@@ -10,9 +11,9 @@ if (session_status() == PHP_SESSION_NONE) {
 
   <div class="encabezado-sistema">
 
-    <a href="/sistema_beneficios/index.php" class="logo-container">
+    <a href="/sistema_beneficios2/index.php" class="logo-container">
       <img
-        src="/sistema_beneficios/imagenes/logo.png"
+        src="/sistema_beneficios2/imagenes/logo.png"
         alt="Logo Sistema de Beneficios"
         class="logo-sistema">
     </a>
@@ -30,7 +31,7 @@ if (session_status() == PHP_SESSION_NONE) {
 
     <div class="container-fluid">
 
-      <a class="navbar-brand d-md-none" href="/sistema_beneficios/index.php">
+      <a class="navbar-brand d-md-none" href="/sistema_beneficios2/index.php">
         Sistema de Beneficios
       </a>
 
@@ -60,21 +61,21 @@ if (session_status() == PHP_SESSION_NONE) {
           <ul class="navbar-nav">
 
             <li class="nav-item">
-              <a class="nav-link" href="/sistema_beneficios/index.php">
+              <a class="nav-link" href="/sistema_beneficios2/index.php">
                 <i class="bi bi-house"></i>
                 Inicio
               </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="/sistema_beneficios/formlogin.php">
+              <a class="nav-link" href="/sistema_beneficios2/formlogin.php">
                 <i class="bi bi-box-arrow-in-right"></i>
                 Ingresar
               </a>
             </li>
 
             <li class="nav-item">
-              <a class="nav-link" href="/sistema_beneficios/registro.php">
+              <a class="nav-link" href="/sistema_beneficios2/registro.php">
                 <i class="bi bi-person-plus"></i>
                 Registrarse como vendedor
               </a>
@@ -90,7 +91,7 @@ if (session_status() == PHP_SESSION_NONE) {
           <ul class="navbar-nav">
 
             <li class="nav-item">
-              <a class="nav-link" href="/sistema_beneficios/admin/inicio_admin.php">
+              <a class="nav-link" href="/sistema_beneficios2/admin/inicio_admin.php">
                 <i class="bi bi-speedometer2"></i>
                 Panel de Administración
               </a>
@@ -102,15 +103,26 @@ if (session_status() == PHP_SESSION_NONE) {
 
             <li class="nav-item usuario-navbar">
 
-              <i class="bi bi-person-circle"></i>
+              <a class="text-white text-decoration-none" href="/sistema_beneficios2/admin/mi_perfil.php" title="Mi perfil">
 
-              <?= htmlspecialchars($_SESSION["nombrecompleto"]); ?>
+                <?php $fotoNav = url_imagen("perfiles", $_SESSION["foto"] ?? null); ?>
+
+                <?php if ($fotoNav) { ?>
+                  <img src="<?= htmlspecialchars($fotoNav); ?>" alt=""
+                    style="width:28px;height:28px;object-fit:cover;border-radius:50%;">
+                <?php } else { ?>
+                  <i class="bi bi-person-circle"></i>
+                <?php } ?>
+
+                <?= htmlspecialchars($_SESSION["nombrecompleto"]); ?>
+
+              </a>
 
             </li>
 
             <li class="nav-item">
 
-              <a class="btn btn-salir" href="/sistema_beneficios/salir.php">
+              <a class="btn btn-salir" href="/sistema_beneficios2/salir.php">
 
                 <i class="bi bi-box-arrow-right"></i>
 
@@ -131,7 +143,7 @@ if (session_status() == PHP_SESSION_NONE) {
 
             <li class="nav-item">
 
-              <a class="nav-link" href="/sistema_beneficios/vendedor/inicio_vendedor.php">
+              <a class="nav-link" href="/sistema_beneficios2/vendedor/inicio_vendedor.php">
 
                 <i class="bi bi-shop"></i>
 
@@ -147,15 +159,26 @@ if (session_status() == PHP_SESSION_NONE) {
 
             <li class="nav-item usuario-navbar">
 
-              <i class="bi bi-person-circle"></i>
+              <a class="text-white text-decoration-none" href="/sistema_beneficios2/vendedor/mi_perfil.php" title="Mi perfil">
 
-              <?= htmlspecialchars($_SESSION["nombrecompleto"]); ?>
+                <?php $fotoNav = url_imagen("perfiles", $_SESSION["foto"] ?? null); ?>
+
+                <?php if ($fotoNav) { ?>
+                  <img src="<?= htmlspecialchars($fotoNav); ?>" alt=""
+                    style="width:28px;height:28px;object-fit:cover;border-radius:50%;">
+                <?php } else { ?>
+                  <i class="bi bi-person-circle"></i>
+                <?php } ?>
+
+                <?= htmlspecialchars($_SESSION["nombrecompleto"]); ?>
+
+              </a>
 
             </li>
 
             <li class="nav-item">
 
-              <a class="btn btn-salir" href="/sistema_beneficios/salir.php">
+              <a class="btn btn-salir" href="/sistema_beneficios2/salir.php">
 
                 <i class="bi bi-box-arrow-right"></i>
 

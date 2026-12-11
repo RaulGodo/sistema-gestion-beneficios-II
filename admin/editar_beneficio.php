@@ -73,6 +73,24 @@ if (isset($_POST["actualizar"])) {
         }
     }
 
+    // La imagen solo se puede cambiar o reemplazar mientras la campaña está activa
+    $nuevaImagen = null;
+    $puedeCambiarImagen = ((int) $beneficio["estado"] === 1);
+
+    if ($mensaje === "" && $puedeCambiarImagen) {
+
+        $subida = guardar_imagen("imagen", "campanias", "campania", 1200);
+
+        if ($subida["error"] !== null) {
+            $mensaje = $subida["error"];
+        } else {
+            $nuevaImagen = $subida["archivo"];
+        }
+    } elseif ($mensaje === "" && isset($_FILES["imagen"]) && $_FILES["imagen"]["error"] !== UPLOAD_ERR_NO_FILE) {
+
+        $mensaje = "La imagen solo se puede modificar mientras la campaña esté activa. Activala primero y guardá los cambios.";
+    }
+
     if ($mensaje === "") {
 
     $sql = "UPDATE beneficios
@@ -97,6 +115,16 @@ if (isset($_POST["actualizar"])) {
     );
 
     $stmt->execute();
+
+    if ($nuevaImagen !== null) {
+
+        $stmt = $conex->prepare("UPDATE beneficios SET imagen = ? WHERE id_beneficio = ?");
+        $stmt->bind_param("si", $nuevaImagen, $id);
+        $stmt->execute();
+
+        // Se elimina la imagen anterior
+        borrar_imagen("campanias", $beneficio["imagen"]);
+    }
 
     header("Location: beneficios.php");
     exit();
@@ -130,7 +158,7 @@ if (isset($_POST["actualizar"])) {
 
         <div class="card p-4 p-md-5">
 
-        <form method="post">
+        <form method="post" enctype="multipart/form-data">
 
             <?= csrf_campo() ?>
 
@@ -204,6 +232,36 @@ if (isset($_POST["actualizar"])) {
                     </select>
 
                 </div>
+
+            </div>
+
+            <div class="mt-3">
+
+                <label class="form-label" for="imagen">Imagen representativa</label>
+
+                <?php $imgActual = url_imagen("campanias", $beneficio["imagen"]); ?>
+
+                <?php if ($imgActual) { ?>
+                    <div class="mb-2">
+                        <img src="<?= h($imgActual) ?>" alt="Imagen actual" style="max-width:260px;max-height:180px;border-radius:8px;">
+                    </div>
+                <?php } ?>
+
+                <?php if ((int) $beneficio["estado"] === 1) { ?>
+                    <input
+                        type="file"
+                        name="imagen"
+                        id="imagen"
+                        class="form-control"
+                        accept="image/jpeg,image/png">
+                    <div class="form-text">
+                        <?= $imgActual ? "Elegí un archivo para reemplazar la imagen actual (JPG o PNG, hasta 2 MB)." : "JPG o PNG, hasta 2 MB." ?>
+                    </div>
+                <?php } else { ?>
+                    <div class="form-text">
+                        La imagen solo se puede modificar mientras la campaña esté activa.
+                    </div>
+                <?php } ?>
 
             </div>
 

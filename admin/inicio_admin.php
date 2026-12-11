@@ -84,6 +84,27 @@ require_once("../funciones.php");
         </a>
       </div>
 
+      <div class="col-md-4">
+        <a href="consultas.php" class="panel-card c-1">
+          <i class="bi bi-search"></i>
+          <span>Consultas</span>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="reportes.php" class="panel-card c-2">
+          <i class="bi bi-file-earmark-pdf"></i>
+          <span>Reportes PDF</span>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="mi_perfil.php" class="panel-card c-3">
+          <i class="bi bi-person-gear"></i>
+          <span>Mi Perfil</span>
+        </a>
+      </div>
+
     </div>
 
 

@@ -42,19 +42,33 @@ if (isset($_POST["guardar"]) && !csrf_valido()) {
             $mensaje = "Ya existe un beneficio con ese nombre.";
         } else {
 
+            // Imagen representativa (opcional): el archivo va a /uploads/campanias
+            // y en la base se guarda solo su nombre
+            $subida = guardar_imagen("imagen", "campanias", "campania", 1200);
+
+            if ($subida["error"] !== null) {
+                $mensaje = $subida["error"];
+            }
+        }
+
+        if (!isset($mensaje)) {
+
+            $imagen = $subida["archivo"];
+
             $sql = "INSERT INTO beneficios
-                    (nombre, descripcion, fecha_inicio, fecha_fin, estado)
-                    VALUES (?, ?, ?, ?, ?)";
+                    (nombre, descripcion, fecha_inicio, fecha_fin, estado, imagen)
+                    VALUES (?, ?, ?, ?, ?, ?)";
 
             $stmt = $conex->prepare($sql);
 
             $stmt->bind_param(
-                "ssssi",
+                "ssssis",
                 $nombre,
                 $descripcion,
                 $fecha_inicio,
                 $fecha_fin,
-                $estado
+                $estado,
+                $imagen
             );
 
             if ($stmt->execute()) {
@@ -64,6 +78,7 @@ if (isset($_POST["guardar"]) && !csrf_valido()) {
                 exit();
             } else {
 
+                borrar_imagen("campanias", $imagen);
                 $mensaje = "Error al registrar el beneficio.";
             }
         }
@@ -130,168 +145,191 @@ $resultadoBeneficios = $conex->query($sqlBeneficios);
 
         <div class="card p-4 p-md-5 mb-4">
 
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
 
                 <?= csrf_campo() ?>
 
-            <div class="mb-3">
+                <div class="mb-3">
 
-                <label>Nombre</label>
-
-                <input
-                    type="text"
-                    name="nombre"
-                    class="form-control"
-                    required>
-
-            </div>
-
-            <div class="mb-3">
-
-                <label>Descripción</label>
-
-                <textarea
-                    name="descripcion"
-                    class="form-control"></textarea>
-
-            </div>
-
-            <div class="row">
-
-                <div class="col-md-4">
-
-                    <label>Fecha Inicio</label>
+                    <label>Nombre</label>
 
                     <input
-                        type="date"
-                        name="fecha_inicio"
+                        type="text"
+                        name="nombre"
                         class="form-control"
                         required>
 
                 </div>
 
-                <div class="col-md-4">
+                <div class="mb-3">
 
-                    <label>Fecha Fin</label>
+                    <label>Descripción</label>
+
+                    <textarea
+                        name="descripcion"
+                        class="form-control"></textarea>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-4">
+
+                        <label>Fecha Inicio</label>
+
+                        <input
+                            type="date"
+                            name="fecha_inicio"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label>Fecha Fin</label>
+
+                        <input
+                            type="date"
+                            name="fecha_fin"
+                            class="form-control"
+                            required>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label>Estado</label>
+
+                        <select
+                            name="estado"
+                            class="form-select">
+
+                            <option value="1">
+                                Activo
+                            </option>
+
+                            <option value="0">
+                                Inactivo
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+
+                    <label class="form-label" for="imagen">Imagen representativa (JPG o PNG, hasta 2 MB)</label>
 
                     <input
-                        type="date"
-                        name="fecha_fin"
+                        type="file"
+                        name="imagen"
+                        id="imagen"
                         class="form-control"
-                        required>
+                        accept="image/jpeg,image/png">
 
                 </div>
 
-                <div class="col-md-4">
+                <div class="mt-4 text-center">
 
-                    <label>Estado</label>
+                    <button
+                        type="submit"
+                        name="guardar"
+                        class="btn btn-primary px-5">
 
-                    <select
-                        name="estado"
-                        class="form-select">
+                        Guardar Beneficio
 
-                        <option value="1">
-                            Activo
-                        </option>
-
-                        <option value="0">
-                            Inactivo
-                        </option>
-
-                    </select>
+                    </button>
 
                 </div>
 
-            </div>
-
-            <div class="mt-4 text-center">
-
-                <button
-                    type="submit"
-                    name="guardar"
-                    class="btn btn-primary px-5">
-
-                    Guardar Beneficio
-
-                </button>
-
-            </div>
-
-        </form>
+            </form>
 
         </div>
 
         <div class="card p-3 p-md-4">
 
-        <h4>Beneficios Registrados</h4>
+            <h4>Beneficios Registrados</h4>
 
-        <table class="table table-striped table-hover align-middle">
+            <table class="table table-striped table-hover align-middle">
 
-            <thead>
-
-                <tr>
-
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Fecha Inicio</th>
-                    <th>Fecha Fin</th>
-                    <th>Estado</th>
-                    <th>Vendedores</th>
-                    <th>Acciones</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <?php while ($beneficio = $resultadoBeneficios->fetch_assoc()) { ?>
+                <thead>
 
                     <tr>
 
-                        <td><?= h($beneficio["id_beneficio"]) ?></td>
+                        <th>ID</th>
+                        <th>Imagen</th>
+                        <th>Nombre</th>
+                        <th>Fecha Inicio</th>
+                        <th>Fecha Fin</th>
+                        <th>Estado</th>
+                        <th>Vendedores</th>
+                        <th>Acciones</th>
 
-                        <td><?= h($beneficio["nombre"]) ?></td>
+                    </tr>
 
-                        <td><?= h($beneficio["fecha_inicio"]) ?></td>
+                </thead>
 
-                        <td><?= h($beneficio["fecha_fin"]) ?></td>
+                <tbody>
 
-                        <td>
+                    <?php while ($beneficio = $resultadoBeneficios->fetch_assoc()) { ?>
 
-                            <?= h($beneficio["estado"] == 1 ? "Activo" : "Inactivo") ?>
+                        <tr>
 
-                        </td>
+                            <td><?= h($beneficio["id_beneficio"]) ?></td>
 
-                        <td>
+                            <td>
+                                <?php $img = url_imagen("campanias", $beneficio["imagen"]); ?>
+                                <?php if ($img) { ?>
+                                    <img src="<?= h($img) ?>" alt="" style="width:70px;height:50px;object-fit:cover;border-radius:6px;">
+                                <?php } else { ?>
+                                    <span class="text-muted small">Sin imagen</span>
+                                <?php } ?>
+                            </td>
 
-                            <?php if ((int) $beneficio["cant_vendedores"] == 0) { ?>
-                                <span class="text-danger">Sin asignar</span>
-                            <?php } else { ?>
-                                <?= (int) $beneficio["cant_vendedores"] ?>
-                            <?php } ?>
+                            <td><?= h($beneficio["nombre"]) ?></td>
 
-                        </td>
+                            <td><?= h($beneficio["fecha_inicio"]) ?></td>
 
-                        <td>
+                            <td><?= h($beneficio["fecha_fin"]) ?></td>
 
-                            <a
-                                href="asignar_vendedores.php?id=<?= (int) $beneficio["id_beneficio"] ?>"
-                                class="btn btn-primary btn-sm">
+                            <td>
 
-                                Vendedores
+                                <?= h($beneficio["estado"] == 1 ? "Activo" : "Inactivo") ?>
 
-                            </a>
+                            </td>
 
-                            <a
-                                href="editar_beneficio.php?id=<?= h($beneficio["id_beneficio"]) ?>"
-                                class="btn btn-warning btn-sm">
+                            <td>
 
-                                Editar
+                                <?php if ((int) $beneficio["cant_vendedores"] == 0) { ?>
+                                    <span class="text-danger">Sin asignar</span>
+                                <?php } else { ?>
+                                    <?= (int) $beneficio["cant_vendedores"] ?>
+                                <?php } ?>
 
-                            </a>
+                            </td>
 
-                            <form method="post" action="eliminar_beneficio.php" class="d-inline"
+                            <td>
+
+                                <a
+                                    href="asignar_vendedores.php?id=<?= (int) $beneficio["id_beneficio"] ?>"
+                                    class="btn btn-primary btn-sm">
+
+                                    Vendedores
+
+                                </a>
+
+                                <a
+                                    href="editar_beneficio.php?id=<?= h($beneficio["id_beneficio"]) ?>"
+                                    class="btn btn-warning btn-sm">
+
+                                    Editar
+
+                                </a>
+
+                                <form method="post" action="eliminar_beneficio.php" class="d-inline"
                                     onsubmit="return confirm('¿Desea cerrar este beneficio? Dejará de estar disponible para nuevas ventas.');">
 
                                     <?= csrf_campo() ?>
@@ -303,15 +341,15 @@ $resultadoBeneficios = $conex->query($sqlBeneficios);
 
                                 </form>
 
-                        </td>
+                            </td>
 
-                    </tr>
+                        </tr>
 
-                <?php } ?>
+                    <?php } ?>
 
-            </tbody>
+                </tbody>
 
-        </table>
+            </table>
 
         </div>
 

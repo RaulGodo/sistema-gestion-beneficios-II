@@ -50,6 +50,8 @@ if ($result->num_rows == 1) {
 
         $_SESSION["rol"] = $fila["rol"];
 
+        $_SESSION["foto"] = $fila["foto"] ?? null;
+
         if ($fila["rol"] == "administrador") {
 
             $_SESSION["dniadmin"] = $fila["dni"];

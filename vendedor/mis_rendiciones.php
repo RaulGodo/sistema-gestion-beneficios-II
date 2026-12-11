@@ -14,12 +14,15 @@ require_once("../conexion.php");
 $idUsuario = (int) $_SESSION["id_usuario"];
 
 $sql = "SELECT
-            id_rendicion,
-            fecha_rendicion,
-            monto_rendido
-        FROM rendiciones
-        WHERE usuarios_id_usuario = $idUsuario
-        ORDER BY fecha_rendicion DESC";
+            r.id_rendicion,
+            r.fecha_rendicion,
+            r.monto_rendido,
+            b.nombre AS campania
+        FROM rendiciones r
+        LEFT JOIN beneficios b
+            ON b.id_beneficio = r.beneficios_id_beneficio
+        WHERE r.usuarios_id_usuario = $idUsuario
+        ORDER BY r.fecha_rendicion DESC, r.id_rendicion DESC";
 
 $resultado = mysqli_query($conex, $sql);
 
@@ -53,6 +56,7 @@ $totalRendido = 0;
 
                     <th>ID</th>
                     <th>Fecha</th>
+                    <th>Campaña</th>
                     <th>Monto Rendido</th>
 
                 </tr>
@@ -74,6 +78,7 @@ $totalRendido = 0;
                             <td><?= h($rendicion["id_rendicion"]) ?></td>
 
                             <td><?= date("d/m/Y", strtotime($rendicion["fecha_rendicion"])) ?></td>
+                            <td><?= h($rendicion["campania"] ?? "-") ?></td>
 
                             <td>
 
@@ -89,7 +94,7 @@ $totalRendido = 0;
 
                     <tr>
 
-                        <td colspan="3" class="text-center">
+                        <td colspan="4" class="text-center">
 
                             No posee rendiciones registradas.
 

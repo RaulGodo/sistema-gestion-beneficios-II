@@ -70,6 +70,27 @@ require_once("../funciones.php");
                     <span>Mis Rendiciones</span>
                 </a>
             </div>
+
+            <div class="col-md-4">
+                <a href="historial_campanias.php" class="panel-card c-1">
+                    <i class="bi bi-journal-text"></i>
+                    <span>Historial de Campañas</span>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="reporte_resumen_pdf.php" class="panel-card c-2">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span>Reporte Resumen PDF</span>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="mi_perfil.php" class="panel-card c-3">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Mi Perfil</span>
+                </a>
+            </div>
         </div>
 
     </div>

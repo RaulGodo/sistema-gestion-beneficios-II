@@ -44,6 +44,18 @@ $totalRendido = $rendido["total_rendido"];
 /* PENDIENTE */
 
 $pendiente = $totalCobrado - $totalRendido;
+
+/* CAMPAÑAS CON DINERO PENDIENTE DE RENDIR */
+$campaniasPendientes = [];
+
+foreach (consultar_historial_vendedor($conex, $idUsuario) as $c) {
+    $pend = pendiente_rendicion($conex, $idUsuario, (int) $c["id_beneficio"]);
+
+    if ($pend > 0) {
+        $c["pendiente"] = $pend;
+        $campaniasPendientes[] = $c;
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -108,31 +120,52 @@ $pendiente = $totalCobrado - $totalRendido;
 
             <?= csrf_campo() ?>
 
+            <?php if (!$campaniasPendientes) { ?>
+                <div class="alert alert-info">No tenés dinero pendiente de rendición.</div>
+            <?php } else { ?>
             <div class="mb-3">
-
-                <label class="form-label">
-
+                <label class="form-label" for="campania">Campaña</label>
+                <select name="campania" id="campania" class="form-select" required>
+                    <?php foreach ($campaniasPendientes as $c) { ?>
+                        <option value="<?= (int) $c["id_beneficio"] ?>"
+                            data-pendiente="<?= h($c["pendiente"]) ?>">
+                            <?= h($c["nombre"]) ?> (pendiente: <?= fmt_monto($c["pendiente"]) ?>)
+                        </option>
+                    <?php } ?>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="monto">
                     Monto a rendir
-
                 </label>
-
                 <input
                     type="number"
                     name="monto"
+                    id="monto"
                     class="form-control"
                     min="0.01"
                     step="0.01"
-                    max="<?= h($pendiente) ?>"
                     required>
-
             </div>
+            <script>
+                const selCampania = document.getElementById("campania");
+                const inpMonto = document.getElementById("monto");
+                function ajustarMaximo() {
+                    inpMonto.max = selCampania.selectedOptions[0].dataset.pendiente;
+                }
+                selCampania.addEventListener("change", ajustarMaximo);
+                ajustarMaximo();
+            </script>
+            <?php } ?>
 
+            <?php if ($campaniasPendientes) { ?>
             <button class="btn btn-primary">
 
                 <i class="bi bi-check-circle"></i>
                 Registrar Rendición
 
             </button>
+            <?php } ?>
 
             <a href="inicio_vendedor.php" class="btn btn-secondary">
 

@@ -20,7 +20,7 @@
 
     <!-- CSS propio -->
     <link rel="stylesheet"
-        href="/sistema_beneficios/CSS/style.css">
+        href="/sistema_beneficios2/CSS/style.css">
 
     <title>Sistema de Beneficios</title>
 
